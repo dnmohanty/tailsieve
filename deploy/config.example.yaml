@@ -1,0 +1,58 @@
+server:
+  grpc_addr: ":4317"
+  http_addr: ":4318"
+  admin_addr: ":9090"
+  max_recv_msg_bytes: 16777216
+  shutdown_timeout: 10s
+
+store:
+  num_shards: 64
+  decision_wait: 5s
+  tick_interval: 100ms
+  initial_spans_per_trace: 8
+  late_decision_cache_size: 65536
+  late_decision_ttl: 30s
+
+memory:
+  soft_limit_bytes: 201326592
+  hard_limit_bytes: 268435456
+  per_span_overhead_bytes: 128
+  per_trace_overhead_bytes: 256
+
+exporter:
+  endpoint: "jaeger:4317"
+  insecure: true
+  queue_size: 4096
+  max_batch_size: 512
+  flush_interval: 200ms
+  export_timeout: 5s
+  max_retries: 3
+  initial_backoff: 50ms
+  max_backoff: 2s
+
+flight_recorder:
+  enabled: true
+  min_age: 5s
+  max_bytes: 4194304
+  output_dir: "/tmp/tailsieve-flight"
+  cooldown: 30s
+
+policies:
+  - name: "errors"
+    type: "error"
+  - name: "tail-latency"
+    type: "latency"
+    min_latency: 500ms
+  - name: "genai-large-output"
+    type: "attribute"
+    key: "gen_ai.usage.output_tokens"
+    operator: "gt"
+    value: 1000
+  - name: "genai-openai"
+    type: "attribute"
+    key: "gen_ai.system"
+    operator: "eq"
+    value: "openai"
+  - name: "baseline-sample"
+    type: "probabilistic"
+    percentage: 10
