@@ -76,7 +76,7 @@ func BenchmarkTraceStoreIngest(b *testing.B) {
 	now := time.Now()
 
 	for _, producers := range []int{16, 32, 64} {
-		b.Run(fmt.Sprintf("NaiveGlobalMutex/producers=%d", producers), func(b *testing.B) {
+		b.Run(fmt.Sprintf("impl=naive/producers=%d", producers), func(b *testing.B) {
 			lim := memory.NewLimiter(config.MemoryConfig{
 				SoftLimitBytes:        1 << 40,
 				HardLimitBytes:        2 << 40,
@@ -108,7 +108,7 @@ func BenchmarkTraceStoreIngest(b *testing.B) {
 			wg.Wait()
 		})
 
-		b.Run(fmt.Sprintf("Sharded64/producers=%d", producers), func(b *testing.B) {
+		b.Run(fmt.Sprintf("impl=sharded64/producers=%d", producers), func(b *testing.B) {
 			lim := memory.NewLimiter(config.MemoryConfig{
 				SoftLimitBytes:        1 << 40,
 				HardLimitBytes:        2 << 40,
@@ -117,6 +117,8 @@ func BenchmarkTraceStoreIngest(b *testing.B) {
 			}, nil)
 			st := NewShardedStore(config.StoreConfig{
 				NumShards:            64,
+				DecisionWait:         5 * time.Second,
+				TickInterval:         100 * time.Millisecond,
 				InitialSpansPerTrace: 8,
 			}, lim, nil)
 			b.ReportAllocs()
