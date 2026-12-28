@@ -1,0 +1,8 @@
+bin/
+*.test
+*.out
+*.prof
+*.trace
+flight-*.trace
+coverage.txt
+.DS_Store
