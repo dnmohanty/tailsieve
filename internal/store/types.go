@@ -25,6 +25,20 @@ func ParseTraceID(raw []byte) (TraceID, error) {
 	return id, nil
 }
 
+type Decision struct {
+	Keep   bool
+	Policy string
+}
+
+type TraceDecision struct {
+	ID       TraceID
+	Decision Decision
+}
+
+type Evaluator interface {
+	Evaluate(td *TraceData) Decision
+}
+
 type SpanRecord struct {
 	Span      *tracepb.Span
 	Resource  *resourcepb.Resource
